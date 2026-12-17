@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE TRIALS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#060608',
+                        noir: '#0d0e12',
+                        slateNoir: '#16181f',
+                        ash: '#8e929f',
+                        glint: '#f3f4f6',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'flicker': 'flicker 7s linear infinite',
+                    },
+                    keyframes: {
+                        flicker: {
+                            '0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100%': { opacity: '1' },
+                            '20%, 21.999%, 63%, 63.999%, 65%, 69.999%': { opacity: '0.65' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060608;
+            color: #e5e7eb;
+            overflow-x: hidden;
+        }
+
+        .film-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.045;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.8) 1px, transparent 0);
+            background-size: 3px 3px;
+        }
+
+        .venetian-blinds {
+            background: repeating-linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.07) 0px,
+                rgba(255, 255, 255, 0.07) 14px,
+                rgba(0, 0, 0, 0.92) 14px,
+                rgba(0, 0, 0, 0.92) 30px
+            );
+        }
+
+        input[type="range"].noir-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"].noir-slider::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #222530;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        input[type="range"].noir-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            border: 2px solid #060608;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+            margin-top: -5px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input[type="range"].noir-slider:hover::-webkit-slider-thumb {
+            transform: scale(1.2);
+            box-shadow: 0 0 14px rgba(255, 255, 255, 1);
+        }
+
+        input[type="range"].noir-slider::-moz-range-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #222530;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        input[type="range"].noir-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            border: 2px solid #060608;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+        }
+
+        .item-card {
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .item-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.32);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.9), 0 0 20px rgba(255, 255, 255, 0.06);
+        }
+
+        .tv-scanlines {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.45) 50%
+            );
+            background-size: 100% 4px;
+            animation: scanline-scroll 0.2s linear infinite;
+        }
+
+        .tv-static-noise {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            animation: static-burst 4.5s steps(2, end) infinite;
+        }
+
+        .animate-entity-glitch {
+            animation: entity-glitch 6s infinite;
+        }
+
+        @keyframes scanline-scroll {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+
+        @keyframes static-burst {
+            0%, 84%, 100% { opacity: 0.06; transform: translate(0, 0); }
+            85% { opacity: 0.42; transform: translate(-2%, 1%); }
+            86% { opacity: 0.12; transform: translate(2%, -1%); }
+            87% { opacity: 0.55; transform: translate(-1%, -2%); }
+            88% { opacity: 0.08; transform: translate(1%, 2%); }
+            93% { opacity: 0.35; transform: translate(2%, 0); }
+            94% { opacity: 0.05; transform: translate(0, 0); }
+        }
+
+        @keyframes entity-glitch {
+            0%, 88%, 92%, 95%, 100% {
+                transform: translate(0, 0) skewX(0deg);
+                filter: grayscale(100%) contrast(125%) brightness(100%);
+            }
+            89% {
+                transform: translate(-4px, 0) skewX(-3deg);
+                filter: grayscale(100%) contrast(180%) brightness(125%);
+            }
+            90% {
+                transform: translate(4px, 1px) skewX(4deg);
+                filter: grayscale(100%) contrast(200%) brightness(75%);
+            }
+            91% {
+                transform: translate(-2px, -1px) skewX(0deg);
+                filter: grayscale(100%) contrast(140%) brightness(115%);
+            }
+            93.5% {
+                transform: translate(3px, 0) skewX(-2deg);
+                filter: grayscale(100%) contrast(170%) brightness(130%);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen font-mono antialiased selection:bg-white selection:text-black">
+    <div class="film-grain" aria-hidden="true"></div>
+    <div class="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.05)_0%,rgba(6,6,8,0.96)_70%)] z-0"></div>
+
+    <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+        <header class="text-center mb-12">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/15 bg-white/[0.03] text-[11px] tracking-[0.28em] text-ash uppercase mb-4">
+                <span>The Final Trial</span>
+            </div>
+
+            <h1 class="font-serif text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-[0.18em] text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.25)] animate-flicker">
+                THE TRIALS
+            </h1>
+
+            <div class="relative max-w-md mx-auto mt-8 sm:mt-10 group">
+                <div class="absolute -inset-3 sm:-inset-4 rounded-2xl venetian-blinds opacity-60 blur-[1px] border border-white/10 pointer-events-none"></div>
+
+                <div class="relative rounded-2xl overflow-hidden border border-white/25 bg-black shadow-[0_0_50px_rgba(255,255,255,0.12)]">
+                    <img
+                        id="entity-portrait"
+                        src="entity.png"
+                        alt="The Entity Behind The Trials"
+                        onerror="this.style.display='none'; document.getElementById('entity-svg-fallback').classList.remove('hidden');"
+                        class="w-full h-auto aspect-square object-cover grayscale contrast-125 transition-transform duration-700 group-hover:scale-[1.02]"
+                    />
+
+                    <div id="entity-svg-fallback" class="hidden w-full aspect-square bg-[#08090c] flex flex-col items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 venetian-blinds opacity-40"></div>
+                        <svg class="w-48 h-48 text-white/80 relative z-10 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]" viewBox="0 0 200 200" fill="currentColor">
+                            <ellipse cx="100" cy="64" rx="58" ry="11" />
+                            <path d="M62 62 C65 32, 135 32, 138 62 Z" />
+                            <path d="M35 190 C38 130, 58 105, 100 105 C142 105, 162 130, 165 190 Z" />
+                            <path d="M74 102 L100 135 L126 102 L114 96 L100 116 L86 96 Z" fill="#08090c" />
+                            <path d="M76 68 L124 68 L118 102 L82 102 Z" fill="#111318" />
+                            <circle cx="108" cy="82" r="4" fill="#ffffff" />
+                        </svg>
+                        <span class="relative z-10 mt-3 text-[10px] tracking-[0.25em] text-ash uppercase">
+                            [ Place entity.png in root folder ]
+                        </span>
+                    </div>
+
+                    <div class="absolute inset-0 tv-static-noise mix-blend-screen pointer-events-none"></div>
+                    <div class="absolute inset-0 tv-scanlines pointer-events-none"></div>
+
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent p-4 text-left">
+                        <div class="flex items-center justify-between text-[11px] tracking-[0.2em] text-gray-300 uppercase">
+                            <span>SUBJECT: O MISTERIOSO</span>
+                            <span class="text-white/60">STATUS: WATCHING</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-md mx-auto mt-6">
+                <div class="rounded-2xl bg-noir/90 backdrop-blur-md border border-white/15 p-4 sm:p-5 shadow-[0_15px_35px_rgba(0,0,0,0.85)]">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5 text-left">
+                            <span id="main-audio-indicator" class="w-2 h-2 rounded-full bg-ash transition-colors"></span>
+                            <div>
+                                <p class="text-xs font-semibold tracking-[0.16em] text-white uppercase">
+                                    INTRO
+                                </p>
+                                <p id="main-audio-status" class="text-[11px] text-ash">
+                                    Ready to play briefing audio
+                                </p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-ash tracking-widest">
+                            AUDIO 00
+                        </span>
+                    </div>
+
+                    <audio id="intro-audio" preload="metadata" src="intro-music.mp3"></audio>
+
+                    <div class="flex items-center gap-3">
+                        <button
+                            id="main-play-btn"
+                            type="button"
+                            aria-label="Play or Pause Intro Music"
+                            class="w-11 h-11 shrink-0 rounded-xl bg-white text-black hover:bg-gray-200 active:scale-95 flex items-center justify-center transition shadow-[0_0_15px_rgba(255,255,255,0.3)] cursor-pointer"
+                        >
+                            <svg id="main-icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            <svg id="main-icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                            </svg>
+                        </button>
+
+                        <div class="flex-1 flex flex-col gap-1.5">
+                            <input
+                                id="main-progress"
+                                type="range"
+                                min="0"
+                                max="100"
+                                value="0"
+                                step="0.1"
+                                aria-label="Audio playback progress"
+                                class="noir-slider w-full"
+                            />
+                            <div class="flex justify-between text-[11px] text-ash tabular-nums">
+                                <span id="main-current-time">0:00</span>
+                                <span id="main-duration">0:00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                        <button
+                            id="main-mute-btn"
+                            type="button"
+                            aria-label="Toggle Mute"
+                            class="text-ash hover:text-white transition p-1.5 rounded-lg hover:bg-white/5 cursor-pointer"
+                        >
+                            <svg id="main-vol-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                            </svg>
+                            <svg id="main-mute-icon" class="w-4 h-4 hidden text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                            </svg>
+                        </button>
+
+                        <input
+                            id="main-volume"
+                            type="range"
+                            min="0"
+                            max="1"
+                            step="0.01"
+                            value="0.85"
+                            aria-label="Volume level"
+                            class="noir-slider flex-1"
+                        />
+
+                        <span id="main-vol-label" class="text-[11px] text-ash w-9 text-right tabular-nums">85%</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="mb-12">
+            <div class="rounded-2xl bg-noir/80 border border-white/15 p-5 sm:p-6 text-center shadow-inner">
+                <p class="text-[11px] tracking-[0.28em] text-ash uppercase mb-2">
+                    The Final Cipher // 18 Fragments
+                </p>
+                <p class="text-xs sm:text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
+                    Two halves form the whole. Each square below conceals a single character of the final sequence in exact order.
+                </p>
+            </div>
+        </section>
+
+        <div class="my-14 sm:my-16 w-full" role="separator">
+            <div class="h-[1px] w-full bg-gradient-to-r from-transparent via-white/80 to-transparent"></div>
+        </div>
+
+        <section aria-label="Fragments">
+            <div id="grid-section-a" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+                <!-- FRAGMENT 01: AUDIO (fragment-01.mp3) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 01
+                    </div>
+                    <div class="my-4 relative rounded-xl overflow-hidden border border-white/15 bg-black/70 p-4 flex flex-col justify-center aspect-video">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] tracking-[0.18em] text-gray-300 uppercase flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-white/60 item-dot-1"></span>
+                                Acoustic Evidence
+                            </span>
+                            <span class="text-[10px] text-ash tracking-widest">fragment-01.mp3</span>
+                        </div>
+                        <audio id="item-audio-1" preload="metadata" src="fragment-01.mp3"></audio>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="item-play-1" aria-label="Play or pause fragment 01" class="w-10 h-10 shrink-0 rounded-xl bg-white/90 hover:bg-white text-black flex items-center justify-center transition active:scale-95 cursor-pointer">
+                                <svg id="item-icon-play-1" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="item-icon-pause-1" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            </button>
+                            <div class="flex-1 flex flex-col gap-1">
+                                <input type="range" id="item-progress-1" min="0" max="100" value="0" step="0.1" class="noir-slider w-full" />
+                                <div class="flex justify-between text-[10px] text-ash tabular-nums">
+                                    <span id="item-cur-1">0:00</span>
+                                    <span id="item-dur-1">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2.5">
+                            <span class="text-[10px] text-ash uppercase tracking-wider">Vol</span>
+                            <input type="range" id="item-vol-1" min="0" max="1" step="0.05" value="0.85" class="noir-slider flex-1" />
+                        </div>
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">01 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 02: IMAGE (fragment-02.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 02
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-02.jpeg"
+                            alt="Fragment 02"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+02';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 02"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">02 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 03: IMAGE (fragment-03.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 03
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-03.jpeg"
+                            alt="Fragment 03"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+03';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 03"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">03 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 04: IMAGE (fragment-04.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 04
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-04.jpeg"
+                            alt="Fragment 04"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+04';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 04"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">04 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 05: AUDIO (fragment-05.mp3) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 05
+                    </div>
+                    <div class="my-4 relative rounded-xl overflow-hidden border border-white/15 bg-black/70 p-4 flex flex-col justify-center aspect-video">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] tracking-[0.18em] text-gray-300 uppercase flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-white/60 item-dot-5"></span>
+                                Acoustic Evidence
+                            </span>
+                            <span class="text-[10px] text-ash tracking-widest">fragment-05.mp3</span>
+                        </div>
+                        <audio id="item-audio-5" preload="metadata" src="fragment-05.mp3"></audio>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="item-play-5" aria-label="Play or pause fragment 05" class="w-10 h-10 shrink-0 rounded-xl bg-white/90 hover:bg-white text-black flex items-center justify-center transition active:scale-95 cursor-pointer">
+                                <svg id="item-icon-play-5" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="item-icon-pause-5" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            </button>
+                            <div class="flex-1 flex flex-col gap-1">
+                                <input type="range" id="item-progress-5" min="0" max="100" value="0" step="0.1" class="noir-slider w-full" />
+                                <div class="flex justify-between text-[10px] text-ash tabular-nums">
+                                    <span id="item-cur-5">0:00</span>
+                                    <span id="item-dur-5">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2.5">
+                            <span class="text-[10px] text-ash uppercase tracking-wider">Vol</span>
+                            <input type="range" id="item-vol-5" min="0" max="1" step="0.05" value="0.85" class="noir-slider flex-1" />
+                        </div>
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">05 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 06: IMAGE (fragment-06.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 06
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-06.jpeg"
+                            alt="Fragment 06"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+06';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 06"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">06 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 07: AUDIO (fragment-07.mp3) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 07
+                    </div>
+                    <div class="my-4 relative rounded-xl overflow-hidden border border-white/15 bg-black/70 p-4 flex flex-col justify-center aspect-video">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] tracking-[0.18em] text-gray-300 uppercase flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-white/60 item-dot-7"></span>
+                                Acoustic Evidence
+                            </span>
+                            <span class="text-[10px] text-ash tracking-widest">fragment-07.mp3</span>
+                        </div>
+                        <audio id="item-audio-7" preload="metadata" src="fragment-07.mp3"></audio>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="item-play-7" aria-label="Play or pause fragment 07" class="w-10 h-10 shrink-0 rounded-xl bg-white/90 hover:bg-white text-black flex items-center justify-center transition active:scale-95 cursor-pointer">
+                                <svg id="item-icon-play-7" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="item-icon-pause-7" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            </button>
+                            <div class="flex-1 flex flex-col gap-1">
+                                <input type="range" id="item-progress-7" min="0" max="100" value="0" step="0.1" class="noir-slider w-full" />
+                                <div class="flex justify-between text-[10px] text-ash tabular-nums">
+                                    <span id="item-cur-7">0:00</span>
+                                    <span id="item-dur-7">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2.5">
+                            <span class="text-[10px] text-ash uppercase tracking-wider">Vol</span>
+                            <input type="range" id="item-vol-7" min="0" max="1" step="0.05" value="0.85" class="noir-slider flex-1" />
+                        </div>
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">07 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 08: IMAGE (fragment-08.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 08
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-08.jpeg"
+                            alt="Fragment 08"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+08';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 08"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">08 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 09: IMAGE (fragment-09.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 09
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-09.jpeg"
+                            alt="Fragment 09"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+09';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 09"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">09 / 18</span>
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="my-14 sm:my-16 w-full" role="separator">
+                <div class="h-[1px] w-full bg-gradient-to-r from-transparent via-white/80 to-transparent"></div>
+            </div>
+
+            <div id="grid-section-b" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+                <!-- FRAGMENT 10: AUDIO (fragment-10.mp3) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 10
+                    </div>
+                    <div class="my-4 relative rounded-xl overflow-hidden border border-white/15 bg-black/70 p-4 flex flex-col justify-center aspect-video">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] tracking-[0.18em] text-gray-300 uppercase flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-white/60 item-dot-10"></span>
+                                Acoustic Evidence
+                            </span>
+                            <span class="text-[10px] text-ash tracking-widest">fragment-10.mp3</span>
+                        </div>
+                        <audio id="item-audio-10" preload="metadata" src="fragment-10.mp3"></audio>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="item-play-10" aria-label="Play or pause fragment 10" class="w-10 h-10 shrink-0 rounded-xl bg-white/90 hover:bg-white text-black flex items-center justify-center transition active:scale-95 cursor-pointer">
+                                <svg id="item-icon-play-10" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="item-icon-pause-10" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            </button>
+                            <div class="flex-1 flex flex-col gap-1">
+                                <input type="range" id="item-progress-10" min="0" max="100" value="0" step="0.1" class="noir-slider w-full" />
+                                <div class="flex justify-between text-[10px] text-ash tabular-nums">
+                                    <span id="item-cur-10">0:00</span>
+                                    <span id="item-dur-10">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2.5">
+                            <span class="text-[10px] text-ash uppercase tracking-wider">Vol</span>
+                            <input type="range" id="item-vol-10" min="0" max="1" step="0.05" value="0.85" class="noir-slider flex-1" />
+                        </div>
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">10 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 11: IMAGE (fragment-11.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 11
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-11.jpeg"
+                            alt="Fragment 11"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+11';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 11"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">11 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 12: IMAGE (fragment-12.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 12
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-12.jpeg"
+                            alt="Fragment 12"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+12';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 12"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">12 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 13: IMAGE (fragment-13.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 13
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-13.jpeg"
+                            alt="Fragment 13"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+13';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 13"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">13 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 14: AUDIO (fragment-14.mp3) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 14
+                    </div>
+                    <div class="my-4 relative rounded-xl overflow-hidden border border-white/15 bg-black/70 p-4 flex flex-col justify-center aspect-video">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] tracking-[0.18em] text-gray-300 uppercase flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-white/60 item-dot-14"></span>
+                                Acoustic Evidence
+                            </span>
+                            <span class="text-[10px] text-ash tracking-widest">fragment-14.mp3</span>
+                        </div>
+                        <audio id="item-audio-14" preload="metadata" src="fragment-14.mp3"></audio>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="item-play-14" aria-label="Play or pause fragment 14" class="w-10 h-10 shrink-0 rounded-xl bg-white/90 hover:bg-white text-black flex items-center justify-center transition active:scale-95 cursor-pointer">
+                                <svg id="item-icon-play-14" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="item-icon-pause-14" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            </button>
+                            <div class="flex-1 flex flex-col gap-1">
+                                <input type="range" id="item-progress-14" min="0" max="100" value="0" step="0.1" class="noir-slider w-full" />
+                                <div class="flex justify-between text-[10px] text-ash tabular-nums">
+                                    <span id="item-cur-14">0:00</span>
+                                    <span id="item-dur-14">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2.5">
+                            <span class="text-[10px] text-ash uppercase tracking-wider">Vol</span>
+                            <input type="range" id="item-vol-14" min="0" max="1" step="0.05" value="0.85" class="noir-slider flex-1" />
+                        </div>
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">14 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 15: IMAGE (fragment-15.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 15
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-15.jpeg"
+                            alt="Fragment 15"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+15';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 15"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">15 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 16: AUDIO (fragment-16.wav) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 16
+                    </div>
+                    <div class="my-4 relative rounded-xl overflow-hidden border border-white/15 bg-black/70 p-4 flex flex-col justify-center aspect-video">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] tracking-[0.18em] text-gray-300 uppercase flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-white/60 item-dot-16"></span>
+                                Acoustic Evidence
+                            </span>
+                            <span class="text-[10px] text-ash tracking-widest">fragment-16.wav</span>
+                        </div>
+                        <audio id="item-audio-16" preload="metadata" src="fragment-16.wav"></audio>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="item-play-16" aria-label="Play or pause fragment 16" class="w-10 h-10 shrink-0 rounded-xl bg-white/90 hover:bg-white text-black flex items-center justify-center transition active:scale-95 cursor-pointer">
+                                <svg id="item-icon-play-16" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="item-icon-pause-16" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            </button>
+                            <div class="flex-1 flex flex-col gap-1">
+                                <input type="range" id="item-progress-16" min="0" max="100" value="0" step="0.1" class="noir-slider w-full" />
+                                <div class="flex justify-between text-[10px] text-ash tabular-nums">
+                                    <span id="item-cur-16">0:00</span>
+                                    <span id="item-dur-16">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2.5">
+                            <span class="text-[10px] text-ash uppercase tracking-wider">Vol</span>
+                            <input type="range" id="item-vol-16" min="0" max="1" step="0.05" value="0.85" class="noir-slider flex-1" />
+                        </div>
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">16 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 17: IMAGE (fragment-17.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 17
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-17.jpeg"
+                            alt="Fragment 17"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+17';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 17"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">17 / 18</span>
+                    </div>
+                </article>
+
+                <!-- FRAGMENT 18: IMAGE (fragment-18.jpeg) -->
+                <article class="item-card rounded-2xl bg-noir/90 border border-white/15 p-5 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-center pb-3 border-b border-white/10 text-[11px] tracking-[0.24em] text-ash uppercase">
+                        FRAGMENT 18
+                    </div>
+                    <div class="my-4 relative group rounded-xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center">
+                        <img
+                            src="fragment-18.jpeg"
+                            alt="Fragment 18"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/0b0c10/9ca3af?text=FRAGMENT+18';"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition duration-500 cursor-zoom-in item-zoom-trigger"
+                            data-caption="FRAGMENT 18"
+                        />
+                        <button type="button" class="item-inspect-btn absolute inset-0 z-10 flex items-center justify-center bg-[#040406] hover:bg-black/95 transition cursor-pointer">
+                            <span class="px-4 py-2 rounded-lg bg-[#08080b] text-ash border border-white/15 text-xs tracking-[0.25em] uppercase shadow-lg">Inspect</span>
+                        </button>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex items-center justify-end text-xs text-ash">
+                        <span class="text-[10px] uppercase tracking-widest text-white/40">18 / 18</span>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <footer class="mt-16 pt-8 border-t border-white/10 text-center text-xs text-ash tracking-[0.2em] uppercase">
+            <p>THE TRIALS &bull; NO FURTHER TRANSMISSIONS WILL FOLLOW</p>
+        </footer>
+    </main>
+
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <button id="lightbox-close" type="button" class="absolute top-5 right-5 z-10 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs tracking-widest uppercase border border-white/20 cursor-pointer">
+            Close [ESC]
+        </button>
+        <div class="max-w-6xl w-full flex flex-col items-center">
+            <img id="lightbox-img" src="" alt="Expanded Evidence" class="max-h-[88vh] max-w-[92vw] w-auto object-contain rounded-xl border border-white/25 shadow-2xl" />
+            <p id="lightbox-caption" class="mt-4 text-xs tracking-[0.2em] text-gray-300 uppercase text-center"></p>
+        </div>
+    </div>
+
+    <script>
+        function formatTime(seconds) {
+            if (!isFinite(seconds) || seconds < 0) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+        }
+
+        const allAudioElements = [];
+
+        function pauseOtherAudios(currentAudio) {
+            allAudioElements.forEach(item => {
+                if (item.audio !== currentAudio && !item.audio.paused) {
+                    item.audio.pause();
+                }
+            });
+            stopFallbackDrone();
+        }
+
+        let audioCtx = null;
+        let droneGain = null;
+        let droneInterval = null;
+        let dronePlaying = false;
+        let droneElapsed = 0;
+        const DRONE_DURATION = 30;
+
+        function startFallbackDrone(volumeLevel) {
+            if (dronePlaying) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const filter = audioCtx.createBiquadFilter();
+                droneGain = audioCtx.createGain();
+
+                osc1.type = 'sawtooth';
+                osc1.frequency.value = 55;
+                osc2.type = 'sine';
+                osc2.frequency.value = 82.41;
+
+                filter.type = 'lowpass';
+                filter.frequency.value = 180;
+
+                droneGain.gain.value = volumeLevel * 0.18;
+
+                osc1.connect(filter);
+                osc2.connect(filter);
+                filter.connect(droneGain);
+                droneGain.connect(audioCtx.destination);
+
+                osc1.start();
+                osc2.start();
+
+                dronePlaying = true;
+                window._activeDroneOscs = [osc1, osc2];
+            } catch (e) {}
+        }
+
+        function stopFallbackDrone() {
+            if (window._activeDroneOscs) {
+                window._activeDroneOscs.forEach(o => {
+                    try { o.stop(); o.disconnect(); } catch (_) {}
+                });
+                window._activeDroneOscs = null;
+            }
+            if (droneInterval) {
+                clearInterval(droneInterval);
+                droneInterval = null;
+            }
+            dronePlaying = false;
+        }
+
+        function initMainAudioPlayer() {
+            const audio = document.getElementById('intro-audio');
+            const playBtn = document.getElementById('main-play-btn');
+            const iconPlay = document.getElementById('main-icon-play');
+            const iconPause = document.getElementById('main-icon-pause');
+            const progress = document.getElementById('main-progress');
+            const curTimeEl = document.getElementById('main-current-time');
+            const durationEl = document.getElementById('main-duration');
+            const volSlider = document.getElementById('main-volume');
+            const volLabel = document.getElementById('main-vol-label');
+            const muteBtn = document.getElementById('main-mute-btn');
+            const volIcon = document.getElementById('main-vol-icon');
+            const muteIcon = document.getElementById('main-mute-icon');
+            const indicator = document.getElementById('main-audio-indicator');
+            const statusText = document.getElementById('main-audio-status');
+
+            if (!audio || !playBtn) return;
+
+            let useFallback = false;
+            let lastVolume = parseFloat(volSlider.value);
+            audio.volume = lastVolume;
+            allAudioElements.push({ audio });
+
+            const setPlayingUI = (isPlaying) => {
+                if (isPlaying) {
+                    iconPlay.classList.add('hidden');
+                    iconPause.classList.remove('hidden');
+                    indicator.classList.remove('bg-ash');
+                    indicator.classList.add('bg-white', 'animate-ping');
+                } else {
+                    iconPlay.classList.remove('hidden');
+                    iconPause.classList.add('hidden');
+                    indicator.classList.remove('bg-white', 'animate-ping');
+                    indicator.classList.add('bg-ash');
+                }
+            };
+
+            audio.addEventListener('loadedmetadata', () => {
+                useFallback = false;
+                durationEl.textContent = formatTime(audio.duration);
+                statusText.textContent = "intro-music.mp3 loaded";
+            });
+
+            audio.addEventListener('error', () => {
+                useFallback = true;
+                durationEl.textContent = formatTime(DRONE_DURATION);
+                statusText.textContent = "Preview synth mode (add intro-music.mp3)";
+            });
+
+            playBtn.addEventListener('click', () => {
+                if (!useFallback && audio.error) {
+                    useFallback = true;
+                    durationEl.textContent = formatTime(DRONE_DURATION);
+                }
+
+                if (useFallback) {
+                    if (!dronePlaying) {
+                        pauseOtherAudios(null);
+                        startFallbackDrone(audio.muted ? 0 : parseFloat(volSlider.value));
+                        setPlayingUI(true);
+                        statusText.textContent = "Playing noir synth preview...";
+                        droneInterval = setInterval(() => {
+                            droneElapsed += 0.25;
+                            if (droneElapsed >= DRONE_DURATION) droneElapsed = 0;
+                            progress.value = (droneElapsed / DRONE_DURATION) * 100;
+                            curTimeEl.textContent = formatTime(droneElapsed);
+                        }, 250);
+                    } else {
+                        stopFallbackDrone();
+                        setPlayingUI(false);
+                        statusText.textContent = "Preview paused";
+                    }
+                    return;
+                }
+
+                if (audio.paused) {
+                    pauseOtherAudios(audio);
+                    audio.play().then(() => {
+                        setPlayingUI(true);
+                        statusText.textContent = "Playing transmission...";
+                    }).catch(() => {
+                        useFallback = true;
+                        playBtn.click();
+                    });
+                } else {
+                    audio.pause();
+                    setPlayingUI(false);
+                    statusText.textContent = "Transmission paused";
+                }
+            });
+
+            audio.addEventListener('timeupdate', () => {
+                if (audio.duration) {
+                    progress.value = (audio.currentTime / audio.duration) * 100;
+                    curTimeEl.textContent = formatTime(audio.currentTime);
+                }
+            });
+
+            audio.addEventListener('ended', () => {
+                setPlayingUI(false);
+                progress.value = 0;
+                curTimeEl.textContent = "0:00";
+                statusText.textContent = "Transmission complete";
+            });
+
+            progress.addEventListener('input', () => {
+                if (useFallback) {
+                    droneElapsed = (progress.value / 100) * DRONE_DURATION;
+                    curTimeEl.textContent = formatTime(droneElapsed);
+                } else if (audio.duration) {
+                    audio.currentTime = (progress.value / 100) * audio.duration;
+                    curTimeEl.textContent = formatTime(audio.currentTime);
+                }
+            });
+
+            volSlider.addEventListener('input', () => {
+                const val = parseFloat(volSlider.value);
+                audio.volume = val;
+                audio.muted = val === 0;
+                if (val > 0) lastVolume = val;
+                volLabel.textContent = `${Math.round(val * 100)}%`;
+                volIcon.classList.toggle('hidden', val === 0);
+                muteIcon.classList.toggle('hidden', val > 0);
+                if (droneGain) droneGain.gain.value = val * 0.18;
+            });
+
+            muteBtn.addEventListener('click', () => {
+                if (audio.muted || parseFloat(volSlider.value) === 0) {
+                    const restore = lastVolume > 0 ? lastVolume : 0.85;
+                    audio.muted = false;
+                    audio.volume = restore;
+                    volSlider.value = restore;
+                    volLabel.textContent = `${Math.round(restore * 100)}%`;
+                    volIcon.classList.remove('hidden');
+                    muteIcon.classList.add('hidden');
+                    if (droneGain) droneGain.gain.value = restore * 0.18;
+                } else {
+                    audio.muted = true;
+                    volSlider.value = 0;
+                    volLabel.textContent = "0%";
+                    volIcon.classList.add('hidden');
+                    muteIcon.classList.remove('hidden');
+                    if (droneGain) droneGain.gain.value = 0;
+                }
+            });
+        }
+
+        function setupMiniAudioPlayer(idx) {
+            const audio = document.getElementById(`item-audio-${idx}`);
+            const playBtn = document.getElementById(`item-play-${idx}`);
+            const iconPlay = document.getElementById(`item-icon-play-${idx}`);
+            const iconPause = document.getElementById(`item-icon-pause-${idx}`);
+            const progress = document.getElementById(`item-progress-${idx}`);
+            const curEl = document.getElementById(`item-cur-${idx}`);
+            const durEl = document.getElementById(`item-dur-${idx}`);
+            const volSlider = document.getElementById(`item-vol-${idx}`);
+            const dot = document.querySelector(`.item-dot-${idx}`);
+
+            if (!audio || !playBtn) return;
+            audio.volume = parseFloat(volSlider.value);
+            allAudioElements.push({ audio });
+
+            audio.addEventListener('loadedmetadata', () => {
+                durEl.textContent = formatTime(audio.duration);
+            });
+
+            playBtn.addEventListener('click', () => {
+                if (audio.paused) {
+                    pauseOtherAudios(audio);
+                    audio.play().catch(() => {
+                        durEl.textContent = "NO FILE";
+                    });
+                } else {
+                    audio.pause();
+                }
+            });
+
+            audio.addEventListener('play', () => {
+                iconPlay.classList.add('hidden');
+                iconPause.classList.remove('hidden');
+                if (dot) dot.classList.add('bg-white', 'animate-ping');
+            });
+
+            audio.addEventListener('pause', () => {
+                iconPlay.classList.remove('hidden');
+                iconPause.classList.add('hidden');
+                if (dot) dot.classList.remove('bg-white', 'animate-ping');
+            });
+
+            audio.addEventListener('ended', () => {
+                iconPlay.classList.remove('hidden');
+                iconPause.classList.add('hidden');
+                progress.value = 0;
+                curEl.textContent = "0:00";
+                if (dot) dot.classList.remove('bg-white', 'animate-ping');
+            });
+
+            audio.addEventListener('timeupdate', () => {
+                if (audio.duration) {
+                    progress.value = (audio.currentTime / audio.duration) * 100;
+                    curEl.textContent = formatTime(audio.currentTime);
+                }
+            });
+
+            progress.addEventListener('input', () => {
+                if (audio.duration) {
+                    audio.currentTime = (progress.value / 100) * audio.duration;
+                    curEl.textContent = formatTime(audio.currentTime);
+                }
+            });
+
+            volSlider.addEventListener('input', () => {
+                audio.volume = parseFloat(volSlider.value);
+            });
+        }
+
+        function initLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            const modalImg = document.getElementById('lightbox-img');
+            const modalCaption = document.getElementById('lightbox-caption');
+            const closeBtn = document.getElementById('lightbox-close');
+
+            const openLightbox = (imgEl) => {
+                modalImg.src = imgEl.src;
+                modalCaption.textContent = imgEl.dataset.caption || "";
+                modal.classList.remove('hidden');
+            };
+
+            document.addEventListener('click', (e) => {
+                const inspectBtn = e.target.closest('.item-inspect-btn');
+                if (inspectBtn) {
+                    const container = inspectBtn.parentElement;
+                    const img = container.querySelector('.item-zoom-trigger');
+                    inspectBtn.remove();
+
+                    if (img) {
+                        const badge = document.createElement('span');
+                        badge.className = 'pointer-events-none absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-black/80 border border-white/20 text-[10px] tracking-[0.2em] text-white/80 uppercase opacity-80 group-hover:opacity-100 transition';
+                        badge.textContent = 'Zoom [+]';
+                        container.appendChild(badge);
+                    }
+                    return;
+                }
+
+                const trigger = e.target.closest('.item-zoom-trigger');
+                if (trigger) {
+                    openLightbox(trigger);
+                }
+            });
+
+            const closeModal = () => modal.classList.add('hidden');
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initMainAudioPlayer();
+            [1, 5, 7, 10, 14, 16].forEach(setupMiniAudioPlayer);
+            initLightbox();
+        });
+    </script>
+</body>
+</html>
